@@ -4,6 +4,7 @@ cpanm
 cpanminus
 excludelist
 fchurn
+GC'ed
 githubcli
 gmtime
 gpg
