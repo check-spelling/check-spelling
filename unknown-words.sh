@@ -350,6 +350,37 @@ print strftime(q<%Y-%m-%dT%H:%M:%SZ>, gmtime($now));
       github_step_summary_likely_fatal_event 'Handling comments on code is not supported by check-spelling' "$body" 'unsupported-configuration-review-comment'
       quit 0
       ;;
+    workflow_run)
+      if [ -n "$INPUT_TASK" ]; then
+        body="$(echo "
+          check-spelling supports workflow_run under limited circumstances,
+          mostly when used with a dispatcher that retrieves a ${b}followup${b} property and
+          then passes it as ${b}with:${b}/${b}task: ${q}$INPUT_TASK${q}.
+
+          If you are seeing this, then the task implementation is probably broken.
+          Please check for a bug and if you cannot find one for ${q}workflow_run${q} + ${q}task:$INPUT_TASK${q},
+          please file one." \
+        | strip_leading 10
+        )"
+        echo "$body" >&2
+        github_step_summary_likely_fatal_event 'Unsupported event name' "$body" 'broken-task-implementation'
+        quit 4
+      fi
+      body="$(echo "
+          check-spelling supports workflow_run under limited circumstances,
+          mostly when used with a dispatcher that retrieves a `followup` property and
+          then passes it as `with:`/`task:`/`{...}`.
+
+          If you are seeing this, then either the workflow is probably misconfigured.
+          Please check your workflow implementation and the latest spell-check-this
+          templates. If you need help, please file a bug. Please include a public
+          repository that includes the workflows and a sample of the error." \
+        | strip_leading 10
+      )"
+      echo "$body" >&2
+      github_step_summary_likely_fatal_event 'Unsupported event name' "$body" 'broken-workflow_run'
+      quit 4
+      ;;
     *)
       body="$(echo "
           check-spelling does not currently support the GitHub $b$GITHUB_EVENT_NAME$b event.
