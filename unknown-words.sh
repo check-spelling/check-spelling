@@ -2122,7 +2122,8 @@ set_up_reporter() {
   esac
   if ! to_boolean "$INPUT_USE_SARIF"; then
     echo "::add-matcher::$spellchecker/reporter.json"
-  else
+  elif [ "$GITHUB_EVENT_NAME" = push ] &&
+    [ "$(jq -r .repository.default_branch "$GITHUB_EVENT_PATH")" = "$GITHUB_REF_NAME" ]; then
     quit_without_error=1
   fi
 }

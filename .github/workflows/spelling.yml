@@ -136,6 +136,7 @@ jobs:
           report-timing: 1
           experimental_apply_changes_via_bot: ${{ github.repository_owner != 'check-spelling' && 1 || '' }}
           use_sarif: ${{ (!github.event.pull_request || (github.event.pull_request.head.repo.full_name == github.repository)) && 1 }}
+          quit_without_error: ${{ !github.event.pull_request && 1 }}
           extra_dictionary_limit: 10
           # this repository doesn't use php, but the dictionary has fairly good coverage
           extra_dictionaries: |
