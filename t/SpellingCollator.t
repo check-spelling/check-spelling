@@ -8,7 +8,7 @@ use File::Temp qw/ tempfile tempdir /;
 use Capture::Tiny ':all';
 
 use Test::More;
-plan tests => 57;
+plan tests => 63;
 
 sub fill_file {
   my ($file, $content) = @_;
@@ -96,6 +96,13 @@ is(CheckSpelling::SpellingCollator::expect_item('foo', 1), 1, 'expect foo 1');
 is(CheckSpelling::SpellingCollator::expect_item('foo', 2), 2, 'expect foo 2');
 is(CheckSpelling::SpellingCollator::expect_item('fooy', 2), 2, 'expect fooy 2');
 is(CheckSpelling::SpellingCollator::expect_item('foz', 2), 2, 'expect foz 2');
+is(CheckSpelling::SpellingCollator::skip_item('fozs'), 3, 'expect fozs 3');
+is(CheckSpelling::SpellingCollator::skip_item("foz's"), 3, "expect foz's 3");
+is(CheckSpelling::SpellingCollator::skip_item("foz'd"), 3, "expect foz'd 3");
+is(CheckSpelling::SpellingCollator::skip_item("foz'ed"), 3, "expect foz'ed 3");
+is(CheckSpelling::SpellingCollator::skip_item("foz'q"), 0, "expect foz'q 0");
+my $rsqm = "\xE2\x80\x99";
+is(CheckSpelling::SpellingCollator::skip_item("foz${rsqm}s"), 3, "expect foz${rsqm}s 3");
 is($CheckSpelling::SpellingCollator::counters{'hi'}, undef, 'counters hi');
 CheckSpelling::SpellingCollator::count_warning('(hi)');
 is($CheckSpelling::SpellingCollator::counters{'hi'}, 1, 'counters hi counted in parentheses');

@@ -63,21 +63,23 @@ sub expect_item {
   return $value;
 }
 
+my $rsqm = "\xE2\x80\x99";
+
 sub skip_item {
   my ($word) = @_;
   return 1 if expect_item($word, 1);
   my $key = lc $word;
   return 2 if expect_item($key, 2);
-  if ($key =~ /.s$/) {
+  if ($key =~ /^(.+)(?:'|$rsqm)(?:e?d|s)$/) {
+    $key = $1;
+  } elsif ($key =~ /^(.+[^aeiou])ed$/) {
+    $key = $1;
+  } elsif ($key =~ /s$/) {
     if ($key =~ /ies$/) {
       $key =~ s/ies$/y/;
     } else {
       $key =~ s/s$//;
     }
-  } elsif ($key =~ /^(.+[^aeiou])ed$/) {
-    $key = $1;
-  } elsif ($key =~ /^(.+)'[ds]$/) {
-    $key = $1;
   } else {
     return 0;
   }
@@ -154,7 +156,7 @@ sub collate_key {
   } else {
     $key = lc $key;
     $key =~ s/''+/'/g;
-    $key =~ s/'[sd]$//;
+    $key =~ s/'(?:e?d|s)$//;
     $key =~ s/^[^Ii]?'+(.*)/$1/;
     $key =~ s/(.*?)'$/$1/;
     $char = substr $key, 0, 1;
