@@ -149,5 +149,5 @@ jobs:
           upper-pattern: '[\p{Lu}\p{Lt}\p{Lm}]'
           lower-pattern: '[\p{Ll}\p{Lm}]'
           not-lower-pattern: '[^\p{Ll}\p{Lm}]'
-          not-upper-or-lower-pattern: '[^\p{Lu}\p{Lt}\p{Lm}]'
+          not-upper-or-lower-pattern: '[^\p{Lu}\p{Lt}\p{Ll}\p{Lm}]'
           punctuation-pattern: "'"
