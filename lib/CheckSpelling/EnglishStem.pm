@@ -30,14 +30,17 @@ sub init {
   $not_upper_or_lower_pattern = CheckSpelling::EnglishStem::get_from_env_or_english_fallback('INPUT_NOT_UPPER_OR_LOWER_PATTERN');
   $punctuation_pattern = CheckSpelling::EnglishStem::get_from_env_or_english_fallback('INPUT_PUNCTUATION_PATTERN');
 
-  our $is_english =
+  our $is_english = CheckSpelling::Util::get_val_from_env('IS_ENGLISH', -1);
+  $is_english =
+  (
     $ignore_pattern eq $english_patterns{'INPUT_IGNORE_PATTERN'} &&
     $upper_pattern eq $english_patterns{'INPUT_UPPER_PATTERN'} &&
     $lower_pattern eq $english_patterns{'INPUT_LOWER_PATTERN'} &&
     $not_lower_pattern eq $english_patterns{'INPUT_NOT_LOWER_PATTERN'} &&
     $not_upper_or_lower_pattern eq $english_patterns{'INPUT_NOT_UPPER_OR_LOWER_PATTERN'} &&
     $punctuation_pattern eq $english_patterns{'INPUT_PUNCTUATION_PATTERN'} &&
-    1;
+    1
+  ) if $is_english == -1;
   return ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern, $is_english);
 }
 

@@ -124,6 +124,8 @@ jobs:
         if: env.MERGE_FAILED != '1'
         id: spelling
         uses: ./
+        env:
+          IS_ENGLISH: 1
         with:
           suppress_push_for_open_pull_request: 1
           check_file_names: 1
