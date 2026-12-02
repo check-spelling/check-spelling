@@ -13,6 +13,8 @@ no warnings qw(experimental::signatures);
 
 our $VERSION='0.1.0';
 
+our $rsqm = "\xE2\x80\x99";
+
 sub get_file_from_env {
   my ($var, $fallback) = @_;
   return $fallback unless defined $ENV{$var};

@@ -20,6 +20,7 @@ use File::Spec;
 use File::Temp qw/ tempfile tempdir /;
 use File::Path qw/ make_path remove_tree /;
 use CheckSpelling::Util;
+use CheckSpelling::EnglishStem;
 use Digest::SHA;
 use JSON::PP;
 our $VERSION='0.1.0';
@@ -169,43 +170,14 @@ sub valid_word {
   return qr/\b$word_match\b/;
 }
 
-my %english_patterns = (
-  INPUT_IGNORE_PATTERN => q<[^a-zA-Z']>,
-  INPUT_UPPER_PATTERN => '[A-Z]',
-  INPUT_LOWER_PATTERN => '[a-z]',
-  INPUT_NOT_LOWER_PATTERN => '[^a-z]',
-  INPUT_NOT_UPPER_OR_LOWER_PATTERN => '[^A-Za-z]',
-  INPUT_PUNCTUATION_PATTERN => q<'>,
-);
-
-my $is_english = 1;
-
-sub get_from_env_or_english_fallback {
-  my ($k) = @_;
-  return CheckSpelling::Util::get_val_from_env($k, $english_patterns{$k});
-}
-
 sub load_dictionary {
   my ($dict) = @_;
   our ($word_match, $longest, $shortest, $longest_word, $shortest_word, %dictionary);
   $longest_word = CheckSpelling::Util::get_val_from_env('INPUT_LONGEST_WORD', undef);
   $shortest_word = CheckSpelling::Util::get_val_from_env('INPUT_SHORTEST_WORD', 0);
   our ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern);
-  $ignore_pattern = get_from_env_or_english_fallback('INPUT_IGNORE_PATTERN');
-  $upper_pattern = get_from_env_or_english_fallback('INPUT_UPPER_PATTERN');
-  $lower_pattern = get_from_env_or_english_fallback('INPUT_LOWER_PATTERN');
-  $not_lower_pattern = get_from_env_or_english_fallback('INPUT_NOT_LOWER_PATTERN');
-  $not_upper_or_lower_pattern = get_from_env_or_english_fallback('INPUT_NOT_UPPER_OR_LOWER_PATTERN');
-  $punctuation_pattern = get_from_env_or_english_fallback('INPUT_PUNCTUATION_PATTERN');
-  our $is_english =
-    $ignore_pattern eq $english_patterns{'INPUT_IGNORE_PATTERN'} &&
-    $upper_pattern eq $english_patterns{'INPUT_UPPER_PATTERN'} &&
-    $lower_pattern eq $english_patterns{'INPUT_LOWER_PATTERN'} &&
-    $not_lower_pattern eq $english_patterns{'INPUT_NOT_LOWER_PATTERN'} &&
-    $not_upper_or_lower_pattern eq $english_patterns{'INPUT_NOT_UPPER_OR_LOWER_PATTERN'} &&
-    $punctuation_pattern eq $english_patterns{'INPUT_PUNCTUATION_PATTERN'} &&
-    1;
-
+  my $is_english;
+  ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern, $is_english) = CheckSpelling::EnglishStem::init();
   our $fancy_pattern;
   {
     my $shortest_minus_one = $shortest - 1;
@@ -388,14 +360,13 @@ sub split_line {
   our (%dictionary, $word_match, $disable_word_collating);
   our ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern);
   our ($fancy_pattern);
-  our ($is_english);
   our @hunspell_dictionaries;
   our $shortest;
   my $shortest_threshold = $shortest + 2;
   my $pattern = $fancy_pattern;
 
   # https://www.fileformat.info/info/unicode/char/2019/
-  my $rsqm = "\xE2\x80\x99";
+  my $rsqm = $CheckSpelling::Util::rsqm;
 
   my ($words, $unrecognized) = (0, 0);
   my ($line, $unique_ref, $unique_unrecognized_ref, $unrecognized_line_items_ref) = @_;
@@ -407,7 +378,7 @@ sub split_line {
       next unless $token =~ /$pattern/;
       $token =~ s/^(?:'|$rsqm)+|(?:'|$rsqm)+$//g;
       my $raw_token = $token;
-      if ($is_english) {
+      if ($CheckSpelling::EnglishStem::is_english) {
         $token =~ s/(?:'|$rsqm)+s$//g; # need to reconsider for not English
         $token =~ s/^[^Ii]?'+//; # need to reconsider for French
       }
@@ -583,7 +554,7 @@ sub split_file {
   our ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern);
 
   # https://www.fileformat.info/info/unicode/char/2019/
-  my $rsqm = "\xE2\x80\x99";
+  my $rsqm = $CheckSpelling::Util::rsqm;
 
   my @candidates_re_hits = (0) x scalar @candidates_re_list;
   my @candidates_re_lines = (0) x scalar @candidates_re_list;
