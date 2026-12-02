@@ -186,9 +186,11 @@ sub load_dictionary {
     my $upper_or_lower_lower_or_punctuation_pattern = '';
     if (defined $ignore_pattern) {
       my $shortest_minus_two = $shortest - 2;
-      $shortest_minus_two = 1 if $shortest_minus_two < 1;
+      my $shortest_minus_three = $shortest - 3;
+      $shortest_minus_two = 0 if $shortest_minus_two < 0;
+      $shortest_minus_three = 0 if $shortest_minus_three < 0;
       $upper_or_punctuation_pattern = "|(?:$upper_pattern)(?:$punctuation_pattern|$upper_pattern){$shortest_minus_two,}(?:$upper_pattern)";
-      $upper_or_lower_lower_or_punctuation_pattern = "|(?:$upper_pattern|$lower_pattern)(?:$punctuation_pattern|$lower_pattern){$shortest_minus_two,}(?:$lower_pattern)";
+      $upper_or_lower_lower_or_punctuation_pattern = "|(?:$upper_pattern|$lower_pattern)(?:$punctuation_pattern|$lower_pattern){$shortest_minus_two,}(?:$lower_pattern)|(?:$upper_pattern){2}(?:$punctuation_pattern|$lower_pattern){$shortest_minus_three,}(?:$lower_pattern)";
     }
     $fancy_pattern = "(?:$upper_pattern){$shortest,}$upper_or_punctuation_pattern|$upper_pattern(?:$lower_pattern){$shortest_minus_one,}|(?:$lower_pattern){$shortest,}$upper_or_lower_lower_or_punctuation_pattern";
   }
