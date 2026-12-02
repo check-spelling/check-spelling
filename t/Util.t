@@ -8,11 +8,17 @@ use Test::More;
 use Capture::Tiny ':all';
 use File::Temp qw/ tempfile /;
 
-plan tests => 59;
+plan tests => 62;
 use_ok('CheckSpelling::Util');
 
 $ENV{'EMPTY_VAR'}='';
+$ENV{'NEGATIVE'}='-1';
+$ENV{'POSITIVE'}='4';
+$ENV{'ZERO'}='0';
 is(CheckSpelling::Util::get_val_from_env('EMPTY_VAR', 1), 1, 'fallback env var value');
+is(CheckSpelling::Util::get_val_from_env('POSITIVE', 3), 4, 'positive env var value');
+is(CheckSpelling::Util::get_val_from_env('ZERO', 2), 0, 'zero  env var value');
+is(CheckSpelling::Util::get_val_from_env('NEGATIVE', 2), -1, 'negative env var value');
 is(CheckSpelling::Util::get_file_from_env('EMPTY_VAR', 1), 1, 'fallback file env var value');
 
 'hi' =~ /(.*)/;

@@ -30,8 +30,8 @@ sub get_file_from_env_utf8 {
 sub get_val_from_env {
   my ($var, $fallback) = @_;
   return $fallback unless defined $ENV{$var};
-  return $fallback unless $ENV{$var} =~ /^(\d+)$/;
-  return $1 || $fallback;
+  return $fallback unless $ENV{$var} =~ /^(-?\d+)$/;
+  return $1;
 }
 
 sub case_biased :prototype($$) ($a, $b) {
