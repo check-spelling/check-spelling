@@ -21,9 +21,9 @@ sub events_to_regular_expression {
 my $GITHUB_SERVER_URL = CheckSpelling::Util::get_file_from_env('GITHUB_SERVER_URL');
 my $GITHUB_REPOSITORY = CheckSpelling::Util::get_file_from_env('GITHUB_REPOSITORY');
 my $github_commit_repository = CheckSpelling::Util::get_file_from_env('github_commit_repository') || $GITHUB_REPOSITORY;
-my $commit_messages = CheckSpelling::Util::get_file_from_env('commit_messages');
+my $commit_messages = CheckSpelling::Util::get_file_from_env('commit_messages') if defined $GITHUB_SERVER_URL;
 my $pr_details_path = CheckSpelling::Util::get_file_from_env('pr_details_path');
-my $synthetic_base = CheckSpelling::Util::get_file_from_env('synthetic_base');
+my $synthetic_base = CheckSpelling::Util::get_file_from_env('synthetic_base') if defined $GITHUB_SERVER_URL && defined $GITHUB_REPOSITORY;
 my $spellchecker = CheckSpelling::Util::get_file_from_env('spellchecker');
 my $severity_level_file = CheckSpelling::Util::get_file_from_env('severity_level');
 my $severity_list_file = CheckSpelling::Util::get_file_from_env('severity_list');
