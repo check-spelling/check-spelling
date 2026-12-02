@@ -378,10 +378,7 @@ sub split_line {
       next unless $token =~ /$pattern/;
       $token =~ s/^(?:'|$rsqm)+|(?:'|$rsqm)+$//g;
       my $raw_token = $token;
-      if ($CheckSpelling::EnglishStem::is_english) {
-        $token =~ s/(?:'|$rsqm)+s$//g; # need to reconsider for not English
-        $token =~ s/^[^Ii]?'+//; # need to reconsider for French
-      }
+      $token = CheckSpelling::EnglishStem::stem($token);
       $token =~ s/'+$//;
       next unless $token =~ $word_match;
       if (defined $dictionary{$token}) {

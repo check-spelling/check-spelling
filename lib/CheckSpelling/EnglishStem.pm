@@ -49,7 +49,7 @@ sub get_from_env_or_english_fallback {
 sub stem {
   my ($token) = @_;
   if ($is_english) {
-    $token =~ s/(?:'|$CheckSpelling::Util::rsqm)+s$//g; # need to reconsider for not English
+    $token =~ s/(?:'|$CheckSpelling::Util::rsqm)+(?:e?d|s)$//g; # need to reconsider for not English
     $token =~ s/^[^Ii]?'+//; # need to reconsider for French
   }
   return $token;
