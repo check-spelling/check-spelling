@@ -221,12 +221,12 @@ print $fh "banana cherry a b c d e f
 cherry fruit fruit egg
 fruit donut grape donut banana
 egg \xE2\x80\x99ham
-grape
+grape cherry'd cherry's
 ";
 close $fh;
 $output_dir=CheckSpelling::UnknownWordSplitter::split_file($filename);
 check_output_file("$output_dir/name", $filename, 'name');
-check_output_file("$output_dir/stats", '{words: 13, unrecognized: 1, unknown: 1, unique: 6, forbidden: [2,1,1], forbidden_lines: [3:7:12,2:7:20,1:15:26]}', 'stats');
+check_output_file("$output_dir/stats", '{words: 15, unrecognized: 1, unknown: 1, unique: 6, forbidden: [2,1,1], forbidden_lines: [3:7:12,2:7:20,1:15:26]}', 'stats');
 check_output_file_sorted_lines("$output_dir/warnings", ":1:15 ... 26, Warning - `a b c d e f` matches a line_forbidden.patterns entry: `\\ba b c d e f\\b` (forbidden-pattern)
 :2:7 ... 20, Warning - ` fruit fruit ` matches a line_forbidden.patterns rule: Flag duplicated \"words\" - `\\s([A-Z]{3,}|[A-Z][a-z]{2,}|[a-z]{3,})\\s\\g{-1}\\s` (forbidden-pattern)
 :3:19 ... 24, Warning - `donut` matches a line_forbidden.patterns rule: forbidden - `\\bdonut\\b` (forbidden-pattern)
@@ -253,7 +253,7 @@ select $oldFH;
 ok($output_directory =~ /.*\n/, 'output directory');
 chomp($output_directory);
 ok(-d $output_directory, 'output directory exists');
-check_output_file("$output_directory/stats", '{words: 13, unrecognized: 1, unknown: 1, unique: 6, candidates: [0,1], candidate_lines: [0,4:6:9], forbidden: [0,0,0], forbidden_lines: [0,0,0]}', 'stats');
+check_output_file("$output_directory/stats", '{words: 15, unrecognized: 1, unknown: 1, unique: 6, candidates: [0,1], candidate_lines: [0,4:6:9], forbidden: [0,0,0], forbidden_lines: [0,0,0]}', 'stats');
 check_output_file_sorted_lines("$output_directory/warnings", ":4:6 ... 9: `ham`
 ", 'warnings');
 check_output_file("$output_directory/unknown", 'ham
