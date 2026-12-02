@@ -21,7 +21,7 @@ binmode $builder->output,         ":utf8";
 binmode $builder->failure_output, ":utf8";
 binmode $builder->todo_output,    ":utf8";
 
-plan tests => 68;
+plan tests => 74;
 
 $ENV{'PATH'} = "/bin:/usr/bin:/opt/homebrew/bin";
 
@@ -61,15 +61,18 @@ print $fh "foo
 Moprh
 BROADDEPlay
 mm
+mm's
+Mm's
+Mm
 bar";
 close $fh;
-is(CheckSpelling::Exclude::file_to_re($filename), "(?:foo)|(?:Moprh)|(?:BROADDEPlay)|(?:mm)|(?:bar)", 'file_to_re');
+is(CheckSpelling::Exclude::file_to_re($filename), "(?:foo)|(?:Moprh)|(?:BROADDEPlay)|(?:mm)|(?:mm's)|(?:Mm's)|(?:Mm)|(?:bar)", 'file_to_re');
 $CheckSpelling::UnknownWordSplitter::word_match = CheckSpelling::UnknownWordSplitter::valid_word();
 is($CheckSpelling::UnknownWordSplitter::word_match, q<(?^u:\b(?:\w|'){3,}\b)>, 'word_match');
 $CheckSpelling::UnknownWordSplitter::shortest=100;
 $CheckSpelling::UnknownWordSplitter::longest="";
 CheckSpelling::UnknownWordSplitter::load_dictionary($filename);
-is(scalar %CheckSpelling::UnknownWordSplitter::dictionary, 5, 'load dictionary with shortest=100');
+is(scalar %CheckSpelling::UnknownWordSplitter::dictionary, 8, 'load dictionary with shortest=100');
 is($CheckSpelling::UnknownWordSplitter::shortest, 3, 'calculate shortest');
 is($CheckSpelling::UnknownWordSplitter::longest, 13, 'calculate longest');
 is($CheckSpelling::UnknownWordSplitter::word_match, q<(?^u:\b(?:[A-Z]|[a-z]|'){3,13}\b)>, 'word_match');
@@ -78,7 +81,7 @@ $ENV{'INPUT_SHORTEST_WORD'} = '';
 $ENV{'INPUT_CHECK_HOMOGLYPHS'} = 1;
 $ENV{'homoglyph_list_path'} = '.github/actions/spelling/homoglyph.list';
 CheckSpelling::UnknownWordSplitter::load_dictionary($filename);
-is(scalar %CheckSpelling::UnknownWordSplitter::dictionary, 5, 'load dictionary with longest=5');
+is(scalar %CheckSpelling::UnknownWordSplitter::dictionary, 8, 'load dictionary with longest=5');
 is($CheckSpelling::UnknownWordSplitter::word_match, '(?^u:\b(?:[A-Z]|[a-z]|\'){3,5}\b)', 'word_match');
 open $fh, ">>:utf8", $filename;
 my $moprh_homoglyph = "Mo\x{3c1}rh";
@@ -125,7 +128,7 @@ check_output_file("$output_directory/stats", '{words: 3, unrecognized: 1, unknow
 check_output_file("$output_directory/unknown", 'Play
 ', 'unknown');
 check_output_file("$output_directory/warnings", ":3:8 ... 12: `Play`
-:6:1 ... 6, Error - `$moprh_homoglyph` should probably be `Moprh` (homoglyph-word)
+:9:1 ... 6, Error - `$moprh_homoglyph` should probably be `Moprh` (homoglyph-word)
 ", 'warnings');
 open $fh, '>:utf8', $filename;
 print $fh ("bar "x1000)."\n\n";
@@ -396,6 +399,29 @@ check_output_file("$output_dir/warnings", ":128:9 ... 14: `wrnog`
 
 is(CheckSpelling::UnknownWordSplitter::quote_re('hi'), 'hi', 'quote_re boring');
 is(CheckSpelling::UnknownWordSplitter::quote_re('\Qhi?\E'), 'hi\\?', 'quote_re question');
+
+{
+  my ($words, $unrecognized);
+  my $input = " it's RA's Ra's Mm's mm ";
+  CheckSpelling::EnglishStem::init();
+  ($words, $unrecognized) = CheckSpelling::UnknownWordSplitter::split_line($input);
+  is($words, 0, 'english shortened key is not a word');
+  is($unrecognized, 0, 'english shortened key is not unrecognized');
+
+  $ENV{'IS_ENGLISH'} = 0;
+  CheckSpelling::EnglishStem::init();
+  ($words, $unrecognized) = CheckSpelling::UnknownWordSplitter::split_line($input);
+  is($words, 0, 'shortened key is not a word');
+  is($unrecognized, 0, 'shortened key is not unrecognized');
+
+  my $disable_flags = CheckSpelling::Util::get_file_from_env('INPUT_DISABLE_CHECKS', '');
+  $CheckSpelling::UnknownWordSplitter::disable_word_collating = 1;
+
+  ($words, $unrecognized) = CheckSpelling::UnknownWordSplitter::split_line($input);
+  is($words, 0, 'uncollated keys are not in dictionary');
+  is($unrecognized, 4, 'uncollated keys are missing from dictionary');
+  $CheckSpelling::UnknownWordSplitter::disable_word_collating = 0;
+}
 
 SKIP: {
     skip 'could not create a symlink', 3 unless eval { symlink("",""); 1 };

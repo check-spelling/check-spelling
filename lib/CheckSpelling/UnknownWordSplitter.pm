@@ -414,8 +414,9 @@ sub split_line {
       }
       unless ($disable_word_collating) {
         $key =~ s/''+/'/g;
-        $key =~ s/'[sd]$// if length $key >= $shortest_threshold;
+        $key =~ s/'[sd]$//;
       }
+      next if length $key < $shortest;
       if (defined $dictionary{$key}) {
         ++$words;
         $unique_ref->{$key}=1;
