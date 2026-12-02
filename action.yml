@@ -529,7 +529,7 @@ runs:
         if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
           set -x
         fi
-        git log -1 --one'line' HEAD
+        git log -1 --one"line" HEAD
         PRIVATE_CHECKOUT_REF="refs/pull/$PR_NUMBER/merge"
         if git ls-remote origin "$PRIVATE_CHECKOUT_REF" | grep -q . &&
             git fetch origin "$PRIVATE_CHECKOUT_REF"; then
