@@ -205,6 +205,22 @@ sub load_dictionary {
     $not_upper_or_lower_pattern eq $english_patterns{'INPUT_NOT_UPPER_OR_LOWER_PATTERN'} &&
     $punctuation_pattern eq $english_patterns{'INPUT_PUNCTUATION_PATTERN'} &&
     1;
+
+  our $fancy_pattern;
+  {
+    my $shortest_minus_one = $shortest - 1;
+    $shortest_minus_one = 2 if $shortest <= 2;
+    my $upper_or_punctuation_pattern = '';
+    my $upper_or_lower_lower_or_punctuation_pattern = '';
+    if (defined $ignore_pattern) {
+      my $shortest_minus_two = $shortest - 2;
+      $shortest_minus_two = 1 if $shortest_minus_two < 1;
+      $upper_or_punctuation_pattern = "|(?:$upper_pattern)(?:$punctuation_pattern|$upper_pattern){$shortest_minus_two,}(?:$upper_pattern)";
+      $upper_or_lower_lower_or_punctuation_pattern = "|(?:$upper_pattern|$lower_pattern)(?:$punctuation_pattern|$lower_pattern){$shortest_minus_two,}(?:$lower_pattern)";
+    }
+    $fancy_pattern = "(?:$upper_pattern){$shortest,}$upper_or_punctuation_pattern|$upper_pattern(?:$lower_pattern){$shortest_minus_one,}|(?:$lower_pattern){$shortest,}$upper_or_lower_lower_or_punctuation_pattern";
+  }
+
   our $check_homoglyphs = CheckSpelling::Util::get_val_from_env('INPUT_CHECK_HOMOGLYPHS', 0);
   if ($check_homoglyphs && $check_homoglyphs !~ /false/i) {
     my $homoglyph_list_path = CheckSpelling::Util::get_file_from_env_utf8('homoglyph_list_path', '/dev/null');
@@ -371,12 +387,12 @@ sub init {
 sub split_line {
   our (%dictionary, $word_match, $disable_word_collating);
   our ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern);
+  our ($fancy_pattern);
   our ($is_english);
   our @hunspell_dictionaries;
   our $shortest;
   my $shortest_threshold = $shortest + 2;
-  my $pattern = '.';
-  # $pattern = "(?:$upper_pattern){$shortest,}|$upper_pattern(?:$lower_pattern){2,}\n";
+  my $pattern = $fancy_pattern;
 
   # https://www.fileformat.info/info/unicode/char/2019/
   my $rsqm = "\xE2\x80\x99";
