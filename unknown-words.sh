@@ -1424,6 +1424,8 @@ define_variables() {
   patterns_path="$temp_sandbox/patterns.txt"
   advice_path="$temp_sandbox/advice.md"
   advice_path_txt="$temp_sandbox/advice.txt"
+  version_path="$temp_sandbox/version.txt"
+  cp "$spellchecker/version" "$version_path"
   dictionary_word_filter="$spellchecker/wrappers/dictionary-word-filter"
   word_splitter="$spellchecker/wrappers/spelling-unknown-word-splitter"
   word_collator="$spellchecker/wrappers/spelling-collator"
@@ -2678,6 +2680,7 @@ set_up_files() {
       "$patterns_path" \
       "$reject_path" \
       "$splitter_config_path" \
+      "$version_path" \
     ; do
       if [ -n "$item" ] && [ -s "$item" ]; then
         if ! diff -q "$item" "$work_cache/config/$(basename "$item")" >/dev/null 2>/dev/null; then
@@ -2690,7 +2693,7 @@ set_up_files() {
     if [ -n "$cache_may_be_valid" ] && [ $(find "$work_cache/config" -type f ! -empty | wc -l) -ne $cache_files_checked ]; then
       cache_may_be_valid=
     fi
-    if [ -d "$work_cache/dictionaries/extra/" ]; then
+    if [ -n "$cache_may_be_valid" ] && [ -d "$work_cache/dictionaries/extra/" ]; then
       if [ -z "$extra_dictionaries_dir" ]; then
         extra_dictionaries_dir=$(mktemp -d)
       fi
@@ -3899,6 +3902,7 @@ quit() {
     stash "$patterns_path"
     stash "$reject_path"
     stash "$splitter_config_path"
+    stash "$version_path"
   fi
   report_output_variables
   if [ -n "$GH_OUTPUT_STUB" ]; then
