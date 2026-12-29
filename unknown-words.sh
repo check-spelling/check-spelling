@@ -2754,7 +2754,7 @@ get_private_refs() {
   dest_ref="$3"
   if ! git remote get-url "$remote" 2>/dev/null >/dev/null; then
     echo "Remote ${b}$remote${b} not found, cannot fetch ${b}$source_ref${b}" >&2
-    return
+    return 1
   fi
   if [ -e .git/shallow ]; then
     if [ -z "$UNSHALLOW" ]; then
@@ -2775,6 +2775,7 @@ get_private_refs() {
       echo "git fetch . '$source_ref:refs/private/$dest_ref' -- also failed:"
       cat "$git_fetch_err"
       cat "$git_fetch_log"
+      return 1
     fi
   fi
 }
@@ -2785,7 +2786,7 @@ get_before() {
     AFTER="$(jq -r '.pull_request.head.sha // .after // empty' "$GITHUB_EVENT_PATH")"
     AFTER="${AFTER:-$GITHUB_SHA}"
     if [ -z "$AFTER" ]; then
-      return
+      return 1
     fi
     if [ -n "$COMPARE" ]; then
       BEFORE="$(echo "$COMPARE" | perl -ne 'if (m{/compare/(.*)\.\.\.}) { print $1; } elsif (m{/commit/([0-9a-f]+)$}) { print "$1^"; };')"
@@ -3040,8 +3041,8 @@ run_spell_check() {
   if [ -n "$INPUT_CHECK_COMMIT_MESSAGES" ]; then
     commit_messages="$synthetic_base/commits"
     mkdir -p "$commit_messages"
-    if [ 1 = "$(echo "$INPUT_CHECK_COMMIT_MESSAGES" | "$find_token" commits)" ]; then
-      get_before
+    if [ 1 = "$(echo "$INPUT_CHECK_COMMIT_MESSAGES" | "$find_token" commits)" ] &&
+      get_before; then
       log_revs=$(mktemp)
       git log --format='%H' ${BEFORE:+refs/private/before..}refs/private/after > "$log_revs"
       if [ -n "$workflow_path" ]; then
