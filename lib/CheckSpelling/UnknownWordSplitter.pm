@@ -7,7 +7,7 @@
 # woord (WOORD, Woord, woord, woord's)
 package CheckSpelling::UnknownWordSplitter;
 
-use 5.022;
+use 5.030;
 use feature 'unicode_strings';
 use strict;
 use warnings;
