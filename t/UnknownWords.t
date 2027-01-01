@@ -8,7 +8,7 @@ use Cwd qw(abs_path getcwd realpath);
 use File::Basename;
 use File::Copy;
 use File::Temp qw(tempfile tempdir);
-use File::Path qw(make_path);
+use File::Path qw(make_path remove_tree);
 use Test::More;
 use JSON::PP;
 use Capture::Tiny ':all';
@@ -18,6 +18,13 @@ my $working_directory = getcwd();
 $ENV{'APPLY_SKIP_UPDATE_CHECK'} = 1;
 $ENV{'spellchecker'} = $working_directory;
 my $sandbox = $working_directory;
+my $restore_dictionaries = 0;
+my $dictionaries = "$sandbox/dictionaries";
+my $dictionaries_ignored = "$dictionaries.ignored";
+if (-d $dictionaries) {
+  rename($dictionaries, $dictionaries_ignored);
+  $restore_dictionaries = 1;
+}
 
 my $repository_owner = 'GITHUB_REPOSITORY_OWNER';
 my $github_repository_name = 'GITHUB_REPOSITORY_NAME';
@@ -314,3 +321,8 @@ system(qw(git config --unset user.email));
 system(qw(git config --unset user.name));
 system(qw(git remote remove origin));
 system(qw(git remote rename origin.real origin));
+
+if ($restore_dictionaries) {
+  remove_tree($dictionaries);
+  rename($dictionaries_ignored, $dictionaries);
+}
