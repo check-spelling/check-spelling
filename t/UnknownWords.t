@@ -306,6 +306,17 @@ test($sandbox, 'unknown-words');
 
 $ENV{GITHUB_HEAD_REF} = 'some-head';
 $ENV{GITHUB_BASE_REF} = 'some-base';
+{
+  my ($fh, $github_event_path) = tempfile();
+  print $fh '{}';
+  close $fh;
+  $ENV{GITHUB_EVENT_PATH} = $github_event_path;
+}
+my $normal_path = $ENV{PATH};
+my $shim_path = tempdir();
+copy("$sandbox/t/unknown-words/bin/mock-gh", "$shim_path/gh");
+chmod 0755, "$shim_path/gh";
+$ENV{PATH} = "$shim_path:$normal_path";
 
 `(
 cd "$working_directory/t/unknown-words/input"
@@ -314,6 +325,7 @@ curl -s -L -o logo.png "https://raw.githubusercontent.com/check-spelling/art/ref
 git add *.png 2>&1
 )`;
 test($sandbox, 'unknown-words.pr');
+$ENV{PATH} = $normal_path;
 `
 git -C "$working_directory" rm -f t/unknown-words/input/*.png 2>&1`;
 

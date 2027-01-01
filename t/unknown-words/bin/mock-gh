@@ -1,0 +1,24 @@
+#!/bin/sh
+
+# gh api --method POST -H ...
+
+if [ $# -lt 3 ]; then
+  echo "gh-mock expects at least 3 arguments, got $#: $@" >&2
+  exit -5
+fi
+case "$1" in
+  api)
+    case "$2" in
+      '--method')
+         ;;
+      *)
+         echo "gh-mock does not support $1 $2" >&2
+         exit -5
+         ;;
+    esac
+    ;;
+  *)
+    echo "gh-mock does not support $1" >&2
+    exit -5
+    ;;
+esac
