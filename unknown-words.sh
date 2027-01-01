@@ -4222,7 +4222,7 @@ generate_sample_commit_help() {
     remote_ref="${GITHUB_BASE_REF:-$GITHUB_REF_NAME}"
     if [ "$GITHUB_EVENT_NAME" = 'pull_request' ] ||
        [ "$GITHUB_EVENT_NAME" = 'pull_request_target' ]; then
-      remote_sha="$GITHUB_SHA"'~'
+      remote_sha="${GITHUB_SHA:+$GITHUB_SHA~}"
     else
       remote_sha="$GITHUB_SHA"
     fi
