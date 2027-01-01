@@ -281,7 +281,7 @@ print strftime(q<%Y-%m-%dT%H:%M:%SZ>, gmtime($now));
           if [ "$(are_head_and_base_in_same_repo "$GITHUB_EVENT_PATH" '.pull_request')" != 'true' ]; then
             api_output=$(mktemp)
             api_error=$(mktemp)
-            description=$(jq -r '.event.repository.description // empty' "$GITHUB_ACTION_PATH" || true)
+            description=$(jq -r '.event.repository.description // empty' "$GITHUB_EVENT_PATH" || true)
             GH_TOKEN="$GITHUB_TOKEN" gh \
               api \
               --method POST \
