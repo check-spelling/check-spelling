@@ -304,6 +304,8 @@ rm -f test.png logo.png
 `;
 test($sandbox, 'unknown-words');
 
+delete $ENV{CI};
+$ENV{GITHUB_EVENT_NAME} = 'pull_request_target';
 $ENV{GITHUB_HEAD_REF} = 'some-head';
 $ENV{GITHUB_BASE_REF} = 'some-base';
 {

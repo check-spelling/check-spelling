@@ -50,7 +50,7 @@ From: check-spelling-bot <check-spelling-bot@users.noreply.github.com>
 Date: COMMIT_DATE
 Subject: [PATCH] [check-spelling] Update metadata
 
-check-spelling run (push) for some-base
+check-spelling run (pull_request_target) for some-base
 
 Signed-off-by: check-spelling-bot <check-spelling-bot@users.noreply.github.com>
 on-behalf-of: @check-spelling <check-spelling-bot@check-spelling.dev>
@@ -142,6 +142,14 @@ Consider creating a workflow (e.g. from GITHUB_SERVER_URL/check-spelling/spell-c
           extra_dictionaries: |
             extra:elvish.txt
 ```
+ℹ️ Because this workflow is running `on: pull_request_target`, **changes to this workflow file will not take effect** as part of a pull request (including this one). You should:
+1. Create a new branch.
+1. Add dictionaries to the workflow file  on that branch.
+1. Test them by pushing that branch.
+1. Do not remove entries from `expect` files on that branch because the workflow changes that will eventually provide the dictionary coverage won't be applicable to the workflow in the corresponding pull request (they are only available after they're merged to the branch).
+1. Once that branch is merged, you can remove the entries that are no longer needed in another branch.
+
+---
 
 To stop checking additional dictionaries, add:
 ``` yml
